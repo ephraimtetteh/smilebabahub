@@ -64,7 +64,7 @@ const PostAdCTA = memo(function PostAdCTA({ country }: PostAdCTAProps) {
         <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-gray-400">
           {isVendor
             ? "Pick what you're listing and we'll take you to the right form."
-            : `Reach thousands of buyers across ${country ?? "Ghana and Nigeria"}. No fee to join — we take 5% only when you make a sale.`}
+            : `Reach thousands of buyers across ${country ?? "Ghana and Nigeria"}. Shop and Food listings are free to post — we take 5% only when you make a sale. Marketplace listings need a subscription.`}
         </p>
       </div>
 

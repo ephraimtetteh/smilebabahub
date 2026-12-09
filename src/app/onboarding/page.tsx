@@ -611,8 +611,9 @@ export default function OnboardingPage() {
                   5% per sale
                 </p>
                 <p className="mx-auto mt-1.5 max-w-sm text-[13px] leading-relaxed text-emerald-700">
-                  That's it. Nothing up front, nothing monthly, and nothing at
-                  all if you don't sell.
+                  For E-Commerce, Food, Pharmacy and Delivery. Nothing up front,
+                  nothing monthly, and nothing at all if you don't sell.
+                  SmileStays: 10% of each paid booking.
                 </p>
               </div>
 
@@ -636,15 +637,16 @@ export default function OnboardingPage() {
 
               <div className="mt-5 rounded-2xl bg-gray-50 p-4">
                 <p className="text-[13.5px] font-bold text-gray-900">
-                  Want more than the basics?
+                  Selling on Marketplace?
                 </p>
                 <p className="mt-1.5 text-[12.5px] leading-relaxed text-gray-500">
-                  A plan gets you more listings, longer listing life and
-                  featured placement.{" "}
+                  Vehicles, real estate, services, jobs and other classifieds
+                  are{" "}
                   <span className="font-bold text-gray-700">
-                    The 5% still applies either way
+                    subscription only
                   </span>{" "}
-                  — a plan adds features, it doesn't replace the commission.
+                  — you choose a plan the first time you post there, and pay
+                  no commission on those sales.
                 </p>
 
                 <label className="mt-3.5 flex cursor-pointer items-center gap-2.5">
@@ -655,7 +657,7 @@ export default function OnboardingPage() {
                     className="h-4 w-4 accent-amber-400"
                   />
                   <span className="text-[12.5px] text-gray-600">
-                    Show me the plans after I finish setting up
+                    I'll sell on Marketplace — show me the plans after setup
                   </span>
                 </label>
               </div>
@@ -668,7 +670,8 @@ export default function OnboardingPage() {
                   className="mt-0.5 h-[18px] w-[18px] accent-emerald-500"
                 />
                 <span className="text-[13px] leading-relaxed text-gray-600">
-                  I understand SmileBaba takes 5% of each completed sale, and I
+                  I understand SmileBaba takes 5% of each completed shop sale
+                  (10% of SmileStays bookings), and I
                   agree to the{" "}
                   <Link
                     href="/legal/terms"

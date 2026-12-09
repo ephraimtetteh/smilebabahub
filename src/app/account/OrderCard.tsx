@@ -9,6 +9,7 @@ import {
   STATUS_LABEL,
   formatDate,
   currencySymbol,
+  vendorName,
 } from "./types";
 
 export default function OrderCard({ order }: { order: Order }) {
@@ -39,7 +40,7 @@ export default function OrderCard({ order }: { order: Order }) {
           <p className="text-sm font-semibold text-gray-800 truncate">
             {order.items.length} item{order.items.length !== 1 ? "s" : ""}
             <span className="text-gray-400 font-normal mx-1">·</span>
-            <span className="text-gray-500 font-normal">{order.vendor}</span>
+            <span className="text-gray-500 font-normal">{vendorName(order.vendor)}</span>
           </p>
           <p className="text-xs text-gray-400 mt-0.5">
             {formatDate(order.createdAt)}

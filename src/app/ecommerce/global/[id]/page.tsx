@@ -156,7 +156,7 @@ export default function GlobalProductPage() {
               </a>
 
               <div className="mt-6 space-y-3 rounded-2xl bg-gray-50 p-4 text-sm">
-                <Row icon={<Truck size={16} />} title={item.shipDays ? `Delivery in about ${item.shipDays} days` : "Ships internationally"} hint={`To ${userCountry || "Ghana / Nigeria"}, by AliExpress`} />
+                <Row icon={<Truck size={16} />} title={item.shipDays ? `Delivery in about ${item.shipDays} days` : "Ships internationally"} hint={(item as any).shipsConfirmed === false ? `Check AliExpress delivers to ${userCountry || "your country"} before you pay` : `To ${userCountry || "Ghana / Nigeria"}, by AliExpress`} />
                 <Row icon={<ShieldCheck size={16} />} title="AliExpress Buyer Protection" hint="Refunds and disputes are handled by AliExpress" />
                 <Row icon={<Info size={16} />} title="You pay on AliExpress" hint="This item isn't covered by SmileBaba escrow. SmileBaba may earn a commission when you buy." />
               </div>

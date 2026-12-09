@@ -45,6 +45,7 @@ import {
 import { useAppSelector } from "@/src/app/redux";
 import { useViewCountry } from "@/src/hooks/useViewCountry";
 import { useRouter } from "next/navigation";
+import axiosInstance from "@/src/lib/api/axios";
 
 // ── Country config — everything that differs between Ghana and Nigeria ──────
 const COUNTRY_CONFIG = {
@@ -550,6 +551,42 @@ export default function AdForm({
 
   const [step, setStep] = useState(1);
   const [errors, setErrors] = useState<Record<string, string>>({});
+
+  // ── Can this account post in the chosen category? ──────────────────────
+  // Asked as soon as a category is picked, so nobody fills in a whole form
+  // and then hits "subscription required" at the end. Marketplace needs an
+  // active plan; shop/food need shop setup; SmileStays needs neither.
+  const originalCategory = useRef(initialValues?.category ?? "");
+  const [gate, setGate] = useState<
+    | null
+    | { checking: true }
+    | { checking: false; allowed: boolean; code?: string; message?: string; summary?: string }
+  >(null);
+  useEffect(() => {
+    const cat = form.category;
+    if (!cat || (mode === "edit" && cat === originalCategory.current)) {
+      setGate(null);
+      return;
+    }
+    let live = true;
+    setGate({ checking: true });
+    axiosInstance
+      .get("/ads/posting-check", { params: { category: cat } })
+      .then(({ data }) => live && setGate({ checking: false, ...data }))
+      .catch(() => live && setGate(null)); // the server still checks on submit
+    return () => {
+      live = false;
+    };
+  }, [form.category, mode]);
+
+  const goFixGate = () => {
+    if (!gate || gate.checking || gate.allowed) return;
+    try {
+      // Come back to this form, same category, after subscribing / setup
+      sessionStorage.setItem("smilebaba_return_url", `/sell?category=${encodeURIComponent(form.category)}`);
+    } catch {}
+    router.push(gate.code === "ONBOARDING_REQUIRED" ? "/onboarding" : "/subscription");
+  };
   const [submitting, setSubmitting] = useState(false);
   const [progress, setProgress] = useState(0);
   const [progressLabel, setProgressLabel] = useState("");
@@ -642,6 +679,8 @@ export default function AdForm({
       if (!form.title.trim() || form.title.trim().length < 5)
         e.title = "Title must be at least 5 characters";
       if (!form.category) e.category = "Select a category";
+      else if (gate && !gate.checking && !gate.allowed)
+        e.category = gate.message ?? "You can't post in this category yet.";
       if (!form.description.trim() || form.description.trim().length < 20)
         e.description = "Description must be at least 20 characters";
       if (form.category === "ecommerce" && !form.subcategory)
@@ -976,6 +1015,22 @@ export default function AdForm({
                     );
                   })}
                 </div>
+                {/* What posting here costs, and the subscribe step if needed */}
+                {gate && !gate.checking && gate.allowed && gate.summary && (
+                  <p className="mt-2 text-[11.5px] text-gray-500">{gate.summary}</p>
+                )}
+                {gate && !gate.checking && !gate.allowed && (
+                  <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3">
+                    <p className="text-[12.5px] font-semibold text-amber-900">{gate.message}</p>
+                    <button
+                      type="button"
+                      onClick={goFixGate}
+                      className="mt-2 rounded-lg bg-yellow-400 px-4 py-2 text-xs font-bold text-black"
+                    >
+                      {gate.code === "ONBOARDING_REQUIRED" ? "Set up my shop" : "Choose a plan"}
+                    </button>
+                  </div>
+                )}
               </Field>
 
               {/* Subcategory — a grid for e-commerce, a select for everything else.

@@ -72,10 +72,10 @@ const AdAttributes = memo(function AdAttributes({ ad }: AdAttributesProps) {
           <AttrRow label="Delivery note" value={ad.delivery.note} />
         )}
         <AttrRow label="Posted" value={formatDate(ad.createdAt)} />
-        <AttrRow
-          label="Listing expires"
-          value={ad.expiresAt ? formatDate(ad.expiresAt) : "—"}
-        />
+        {/* Only the seller gets expiresAt from the API — buyers never see it */}
+        {ad.expiresAt && (
+          <AttrRow label="Listing expires" value={formatDate(ad.expiresAt)} />
+        )}
         <AttrRow label="Ad ID" value={ad._id?.slice(-8).toUpperCase()} />
       </div>
     </div>

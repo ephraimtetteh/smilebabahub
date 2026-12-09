@@ -14,7 +14,14 @@ type Status = {
   killSwitch: boolean;
   appKey: string | null;
   trackingId: string | null;
-  test: { ok: boolean; sample?: number; code?: string; message?: string; requestId?: string };
+  test: {
+    ok: boolean;
+    sample?: number;
+    code?: string;
+    message?: string;
+    requestId?: string;
+    checks?: { label: string; products: number; error?: string }[];
+  };
 };
 type Report = {
   days: number;
@@ -101,6 +108,20 @@ export default function AdminAliExpressPage() {
                   {status.test.code ? ` (${status.test.code})` : ""}
                   {status.test.requestId ? ` · request ${status.test.requestId}` : ""}
                 </p>
+              )}
+              {/* What AliExpress actually returns — "connected" with 0 products
+                  is why the shop can look empty */}
+              {status.test.checks && (
+                <ul className="mt-2 space-y-0.5 text-xs text-gray-600">
+                  {status.test.checks.map((c) => (
+                    <li key={c.label}>
+                      <span className={c.products > 0 ? "text-green-700" : "text-red-600"}>
+                        {c.products > 0 ? "✓" : "✗"}
+                      </span>{" "}
+                      {c.label}: <b>{c.products}</b> products{c.error ? ` — ${c.error}` : ""}
+                    </li>
+                  ))}
+                </ul>
               )}
               <p className="mt-1 text-gray-500">
                 App key {status.appKey ?? "not set"} · Tracking ID {status.trackingId ?? "not set"}

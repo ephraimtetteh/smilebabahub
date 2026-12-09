@@ -36,19 +36,25 @@ export async function POST(req: NextRequest) {
     const data = await backendRes.json().catch(() => ({}));
 
     if (!backendRes.ok) {
-      return NextResponse.json(data, { status: backendRes.status });
+      // Session over (idle too long, 30-day limit, signed out elsewhere):
+      // drop the dead cookies so the browser stops presenting them
+      const out = NextResponse.json(data, { status: backendRes.status });
+      if (backendRes.status === 401) {
+        out.cookies.delete("refreshToken");
+        out.cookies.delete("accessToken");
+      }
+      return out;
     }
 
     const response = NextResponse.json(data, { status: 200 });
 
-    // Forward EVERY Set-Cookie separately. The backend now rotates the
-    // refresh token on each refresh and sets two cookies; headers.get()
-    // joins them with ", " into one unparseable header, so the browser
-    // kept the old (now revoked) refresh token and the next refresh failed.
+    // Forward each Set-Cookie separately. headers.get() joins them with
+    // commas, which breaks cookies whose Expires date contains a comma —
+    // the rotated refresh token was being lost that way.
     const cookies =
-      typeof backendRes.headers.getSetCookie === "function"
-        ? backendRes.headers.getSetCookie()
-        : ([backendRes.headers.get("set-cookie")].filter(Boolean) as string[]);
+      typeof (backendRes.headers as any).getSetCookie === "function"
+        ? ((backendRes.headers as any).getSetCookie() as string[])
+        : [backendRes.headers.get("set-cookie")].filter(Boolean) as string[];
     for (const c of cookies) response.headers.append("set-cookie", c);
 
     return response;

@@ -22,13 +22,28 @@ export type OrderItem = {
   price: number;
 };
 
+/** The seller as the API sends it: an id, or a populated shop. */
+export type VendorRef =
+  | string
+  | { _id: string; username?: string; storeName?: string; storePhone?: string; storeSlug?: string }
+  | null
+  | undefined;
+
+/** Render-safe seller name. Rendering the object itself crashed
+ *  /account/orders (React error #31). */
+export function vendorName(v: VendorRef): string {
+  if (!v) return "Seller";
+  if (typeof v === "string") return v.length === 24 && /^[a-f0-9]+$/i.test(v) ? "Seller" : v;
+  return v.storeName || v.username || "Seller";
+}
+
 export type Order = {
   _id: string;
   items: OrderItem[];
   total: number;
   currency: string;
   status: OrderStatus;
-  vendor: string;
+  vendor: VendorRef;
   createdAt: string;
   deliveryAddress?: string;
 };
@@ -43,7 +58,7 @@ export type Booking = {
   totalPrice: number;
   currency: string;
   status: BookingStatus;
-  vendor: string;
+  vendor: VendorRef;
   createdAt: string;
   canPay?: boolean;
   holdUntil?: string | null;

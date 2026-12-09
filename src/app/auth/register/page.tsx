@@ -372,7 +372,7 @@ export default function RegisterPage() {
         <div className="mt-5 flex items-start gap-2.5 rounded-2xl bg-white p-4">
           <ShieldCheck size={16} className="mt-0.5 shrink-0 text-emerald-600" />
           <p className="text-[12px] leading-relaxed text-gray-500">
-            Your account is free. Selling is free to start too — we take 5% only
+            Your account is free. Selling in the shop is free to start too — we take 5% only
             when you make a sale, and nothing up front.
           </p>
         </div>

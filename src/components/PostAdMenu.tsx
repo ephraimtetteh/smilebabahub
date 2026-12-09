@@ -133,7 +133,7 @@ export default function PostAdMenu({ variant = "desktop", onNavigate }: Props) {
 
           <div className="mt-1 border-t border-gray-100 px-4 pb-1 pt-2.5">
             <p className="text-[10.5px] leading-relaxed text-gray-400">
-              No fee to list. We take 5% only when you make a sale.
+              Shop &amp; Food: 5% per sale. SmileStays: 10% per booking. Marketplace: subscription.
             </p>
           </div>
         </div>

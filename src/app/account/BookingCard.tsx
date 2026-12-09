@@ -14,6 +14,7 @@ import {
   formatDate,
   nights,
   currencySymbol,
+  vendorName,
 } from "./types";
 
 export default function BookingCard({ booking }: { booking: Booking }) {
@@ -62,7 +63,7 @@ export default function BookingCard({ booking }: { booking: Booking }) {
             {booking.propertyName}
           </p>
           <p className="text-xs text-gray-500 mt-0.5 truncate">
-            {booking.vendor}
+            {vendorName(booking.vendor)}
           </p>
 
           {/* Date chips */}
