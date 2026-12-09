@@ -350,10 +350,13 @@ const ProductDetails = ({ params }: { params: Promise<{ id: string }> }) => {
         <span className="max-w-[160px] truncate text-gray-600">{ad.title}</span>
       </nav>
 
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_380px]">
-        {/* ═══ LEFT ═══ */}
-        {/* order-2 on mobile so the price and CTA lead; normal on desktop */}
-        <div className="order-2 space-y-6 lg:order-1">
+      {/* Phone: photos + title → price & Book/Contact → everything else.
+          Desktop: left column (photos, title, details) with the price card
+          in the right column beside them. Three grid items placed
+          explicitly, so each screen size gets its own order. */}
+      <div className="grid grid-cols-1 gap-x-8 gap-y-6 lg:grid-cols-[1fr_380px]">
+        {/* ═══ LEFT, TOP: what it is ═══ */}
+        <div className="order-1 space-y-6 lg:col-start-1 lg:row-start-1">
           <AdGallery
             images={ad.images ?? []}
             title={ad.title}
@@ -407,6 +410,10 @@ const ProductDetails = ({ params }: { params: Promise<{ id: string }> }) => {
               {ad.description}
             </p>
           </Section>
+        </div>
+
+        {/* ═══ LEFT, BELOW: actions and details ═══ */}
+        <div className="order-3 space-y-6 lg:col-start-1 lg:row-start-2">
 
           {/* Secondary actions — the primary CTA lives in the sidebar */}
           {sellable && (cartable || category === "marketplace") && (
@@ -525,8 +532,8 @@ const ProductDetails = ({ params }: { params: Promise<{ id: string }> }) => {
           </Section>
         </div>
 
-        {/* ═══ RIGHT ═══ */}
-        <aside className="order-1 space-y-4 lg:order-2">
+        {/* ═══ RIGHT: price + the one main button (2nd on phones) ═══ */}
+        <aside className="order-2 space-y-4 lg:col-start-2 lg:row-span-2 lg:row-start-1">
           {/* Price and the single primary CTA */}
           <Section>
             <div className="mb-3 flex items-start justify-between gap-2">
