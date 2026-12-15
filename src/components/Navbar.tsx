@@ -27,7 +27,7 @@ import {
 import ChatNavBadge from "./Chat/ChatNavBadge";
 import NotificationBell from "../app/vendor/(components)/Notification";
 import InstallAppButton from "@/src/components/InstallAppButton";
-import { FaMoneyBill } from "react-icons/fa";
+import { FaMoneyBill, FaGlobe } from "react-icons/fa";
 import PostAdMenu from "@/src/components/PostAdMenu";
 
 // ── Desktop dropdown for one nav category ─────────────────────────────────
@@ -289,6 +289,15 @@ export default function Navbar() {
               <NavDropdown key={cat.href} cat={cat} />
             ))}
 
+            {/* ── SmileBaba Global (AliExpress) ── */}
+            <Link
+              href="/ecommerce/global"
+              className="flex items-center gap-1.5 text-sm hover:text-yellow-400 transition"
+            >
+              Global
+              <span className="rounded bg-green-500 px-1 text-[9px] font-black leading-4 text-white">NEW</span>
+            </Link>
+
             {/* ── Ads link — always visible ── */}
             <Link
               href="/money/send"
@@ -474,6 +483,17 @@ export default function Navbar() {
           ))}
 
           {/* Ads */}
+          <Link
+            href="/ecommerce/global"
+            onClick={closeMobile}
+            className="flex items-center gap-2 text-lg text-white
+              hover:text-yellow-400 transition"
+          >
+            <FaGlobe size={18} className="text-white/70" />
+            SmileBaba Global
+            <span className="rounded bg-green-500 px-1.5 text-[10px] font-black leading-5 text-white">NEW</span>
+          </Link>
+
           <Link
             href="/money/send"
             onClick={closeMobile}

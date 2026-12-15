@@ -15,7 +15,11 @@ import BestsellersRow from "./(components)/BestSellingAd";
 import AdGrid from "./(components)/AdGrid";
 import AdsPagination from "./(components)/AdsPagination";
 import PostAdCTA from "./(components)/PostAdCTA";
+import GlobalShopRail from "@/src/components/global/GlobalShopRail";
 import { SORT_OPTIONS, CATEGORIES } from "./(components)/ad.constants";
+
+// Shop categories — where SmileBaba Global (AliExpress) is shown alongside
+const SHOP_CATS = new Set(["ecommerce", "phones", "fashion", "home-office", "electronics"]);
 
 // ── Valid category IDs from the constants file ────────────────────────────
 const VALID_CATEGORIES = CATEGORIES.map((c) => c.id) as readonly string[];
@@ -48,7 +52,27 @@ export default function AdsLandingPage() {
   // Read directly from URL so back/forward buttons work and direct links
   // to /ads?category=apartments load the correct category.
   const rawCategory = searchParams.get("category");
-  const urlCategory = isValidCategory(rawCategory) ? rawCategory : "all";
+  // A comma list (e.g. the home page's E-Commerce card sends
+  // "ecommerce,phones,fashion,home-office") used to be thrown away, which
+  // showed every listing instead of the shop. The API takes lists as-is.
+  const isCategoryList =
+    !!rawCategory &&
+    rawCategory.includes(",") &&
+    rawCategory.split(",").length <= 8 &&
+    rawCategory.split(",").every((t) => /^[a-z][a-z-]{1,30}$/.test(t));
+  const urlCategory: string = isValidCategory(rawCategory)
+    ? rawCategory
+    : isCategoryList
+      ? (rawCategory as string)
+      : "all";
+  const categoryParts = urlCategory.split(",");
+  const isShopView = categoryParts.some((c) => SHOP_CATS.has(c));
+  const categoryLabel = (c: string) =>
+    c.includes(",")
+      ? isShopView
+        ? "E-Commerce shop"
+        : "Listings"
+      : (CATEGORIES.find((x) => x.id === c)?.label ?? c);
   const urlSearch = searchParams.get("search") ?? "";
   const urlSort = searchParams.get("sort") ?? "newest";
   const urlMin = searchParams.get("minPrice") ?? "";
@@ -212,8 +236,7 @@ export default function AdsLandingPage() {
                   className="inline-block bg-yellow-100 text-yellow-700 px-2 py-0.5
                   rounded-full text-[10px] font-bold mr-1.5"
                 >
-                  {CATEGORIES.find((c) => c.id === urlCategory)?.label ??
-                    urlCategory}
+                  {categoryLabel(urlCategory)}
                 </span>
               )}
               {urlSearch && (
@@ -236,7 +259,7 @@ export default function AdsLandingPage() {
 
         {/* ── Category tabs ── */}
         <CategoryTabs
-          active={urlCategory}
+          active={categoryParts[0] as any}
           onChange={handleCategoryChange}
           showFilterBtn={true}
           filtersOpen={showFilters}
@@ -267,6 +290,15 @@ export default function AdsLandingPage() {
           <BestsellersRow ads={boostedAds.slice(0, 6)} />
         )}
 
+        {/* ── SmileBaba Global — on shop views (and shop searches) ── */}
+        {isShopView && (
+          <GlobalShopRail
+            country={userCountry || undefined}
+            search={urlSearch || undefined}
+            className="mb-6"
+          />
+        )}
+
         {/* ── Main grid header ── */}
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-sm font-black text-gray-800">
@@ -274,8 +306,7 @@ export default function AdsLandingPage() {
               ? urlSearch
                 ? `Results for "${urlSearch}"`
                 : "All listings"
-              : (CATEGORIES.find((c) => c.id === urlCategory)?.label ??
-                urlCategory)}
+              : categoryLabel(urlCategory)}
             {meta?.total !== undefined && (
               <span className="text-gray-400 font-normal ml-2 text-xs">
                 ({meta.total.toLocaleString()})
@@ -313,7 +344,7 @@ export default function AdsLandingPage() {
           count={12}
           emptyMessage={
             urlCategory !== "all"
-              ? `No ${(CATEGORIES.find((c) => c.id === urlCategory)?.label ?? urlCategory).toLowerCase()} listings yet`
+              ? `No ${categoryLabel(urlCategory).toLowerCase()} listings yet`
               : urlSearch
                 ? `No results for "${urlSearch}"`
                 : undefined

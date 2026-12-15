@@ -41,6 +41,7 @@ import StickyRadioBar from "@/src/components/home/StickyRadioBar";
 import Link from "next/link";
 import LiveTvHero from "../components/home/LiveTvHero";
 import CtaBanners from "../components/home/CtaBanners";
+import GlobalShopRail from "@/src/components/global/GlobalShopRail";
 
 // The real category.main values. E-Commerce isn't one of them — it's
 // three retail categories shown together, which is why the row merges
@@ -106,6 +107,9 @@ export default function HomePage() {
         <section className="mt-4">
           <BigCategoryCards />
         </section>
+        {/* ─── 3b. SmileBaba Global (AliExpress) — right under the
+            verticals so people find it; hides itself if switched off ─── */}
+        <GlobalShopRail intro country={userCountry || undefined} className="mt-6" />
         {/* ─── 4. E-Commerce ─── */}
         <PicksRow
           title="E-Commerce Picks for You"

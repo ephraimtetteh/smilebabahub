@@ -23,10 +23,16 @@ const SORTS: { id: GlobalSort; label: string }[] = [
   { id: "price_desc", label: "Price: high to low" },
 ];
 
-export default function GlobalShopSection({ country }: { country?: string }) {
+export default function GlobalShopSection({
+  country,
+  initialQuery = "",
+}: {
+  country?: string;
+  initialQuery?: string;
+}) {
   const [enabled, setEnabled] = useState<boolean | null>(null);
-  const [input, setInput] = useState("");
-  const [query, setQuery] = useState("");
+  const [input, setInput] = useState(initialQuery);
+  const [query, setQuery] = useState(initialQuery);
   const [dept, setDept] = useState("all");
   const [sort, setSort] = useState<GlobalSort>("popular");
   const [items, setItems] = useState<GlobalProduct[]>([]);
