@@ -50,6 +50,16 @@ const NAV = [
     label: "Push Notifications",
   },
   {
+    href: "/admin/ip-check",
+    icon: <Globe size={16} />,
+    label: "Visitor IP check",
+  },
+  {
+    href: "/admin/global-orders",
+    icon: <Globe size={16} />,
+    label: "Global orders",
+  },
+  {
     href: "/admin/aliexpress",
     icon: <Globe size={16} />,
     label: "SmileBaba Global",

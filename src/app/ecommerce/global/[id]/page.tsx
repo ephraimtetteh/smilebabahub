@@ -1,8 +1,9 @@
 "use client";
 // src/app/ecommerce/global/[id]/page.tsx
 //
-// One AliExpress product in SmileBaba's design. "Buy on AliExpress" goes to
-// our backend's /aliexpress/go/:id, which redirects through the tracked
+// One AliExpress product in SmileBaba's design. "Buy now" opens SmileBaba's
+// own checkout (/ecommerce/global/checkout) — payment never leaves SmileBaba.
+// (Old note: /aliexpress/go/:id redirected through the tracked
 // link (that's the commission). Clearly labelled so nobody expects
 // SmileBaba escrow or delivery on it.
 
@@ -13,7 +14,6 @@ import { Globe, Star, Truck, ShieldCheck, Info, ExternalLink, Loader2, ArrowLeft
 import { useProducts } from "@/src/hooks/useProducts";
 import {
   fetchGlobalProduct,
-  buyHref,
   aeThumb,
   formatLocal,
   type GlobalProduct,
@@ -142,23 +142,22 @@ export default function GlobalProductPage() {
                 )}
               </div>
               <p className="mt-1 text-xs text-gray-500">
-                US${item.price.usd.toFixed(2)} on AliExpress. Final price, shipping and any import duties are shown at
-                AliExpress checkout.
+                Approximate price. Your exact total is shown at checkout. Import duty, if any, is charged by customs on
+                delivery.
               </p>
 
-              <a
-                href={buyHref(item.id, item.title)}
-                target="_blank"
-                rel="sponsored noopener noreferrer"
+              {/* Pay on SmileBaba — we order it from AliExpress for you */}
+              <Link
+                href={`/ecommerce/global/checkout?id=${item.id}`}
                 className="mt-6 inline-flex items-center justify-center gap-2 rounded-2xl bg-[#FFC105] py-4 text-base font-black text-gray-900 transition hover:bg-yellow-300"
               >
-                Buy on AliExpress <ExternalLink size={17} />
-              </a>
+                Buy now
+              </Link>
 
               <div className="mt-6 space-y-3 rounded-2xl bg-gray-50 p-4 text-sm">
                 <Row icon={<Truck size={16} />} title={item.shipDays ? `Delivery in about ${item.shipDays} days` : "Ships internationally"} hint={(item as any).shipsConfirmed === false ? `Check AliExpress delivers to ${userCountry || "your country"} before you pay` : `To ${userCountry || "Ghana / Nigeria"}, by AliExpress`} />
-                <Row icon={<ShieldCheck size={16} />} title="AliExpress Buyer Protection" hint="Refunds and disputes are handled by AliExpress" />
-                <Row icon={<Info size={16} />} title="You pay on AliExpress" hint="This item isn't covered by SmileBaba escrow. SmileBaba may earn a commission when you buy." />
+                <Row icon={<ShieldCheck size={16} />} title="Pay on SmileBaba" hint="Mobile money or card, in your currency. We order it from AliExpress for you and send tracking." />
+                <Row icon={<Info size={16} />} title="Problem with your order?" hint="Report it from your order page — we take it up with AliExpress and refund you if it isn't resolved." />
               </div>
             </div>
           </div>

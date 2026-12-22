@@ -9,6 +9,7 @@ import { RadioProvider } from "@/src/components/RadioContext";
 import { siteMetadata, siteViewport } from "@/src/lib/seo/metadata";
 import SeoHead from "@/src/components/SeoHead";
 import WelcomeDirective from "../components/WelcomeDirective";
+import IosAppMarker from "@/src/components/IosAppMarker";
 // import FloatingInstallButton from "../components/FloatingInstallButton";
 
 // ── Font ───────────────────────────────────────────────────────────────────
@@ -116,6 +117,7 @@ export default function RootLayout({
             {/* WhatsApp support button (bottom-right) + referral-link capture */}
             <SupportWhatsAppButton />
             <ReferralCapture />
+            <IosAppMarker />
           </LayoutWrapper>
         </RadioProvider>
 

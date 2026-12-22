@@ -285,7 +285,9 @@ function PromoCard({
     cls: "bg-gray-100 text-gray-700",
   };
   const cover = promo.coverImage || promo.thumbnailUrl;
-  const sym = promo.currency === "NGN" ? "₦" : "₵";
+  // Prices are in US dollars; once paid, amount/currency is what was charged
+  const sym = promo.currency === "NGN" ? "₦" : promo.currency === "GHS" ? "₵" : "$";
+  const usdPrice = promo.priceUsd ?? (promo.currency === "USD" ? promo.amount : null);
 
   return (
     <button
@@ -330,8 +332,7 @@ function PromoCard({
             {promo.tier} · {promo.days}d
           </span>
           <span className="text-xs font-black text-gray-900">
-            {sym}
-            {promo.amount.toLocaleString()}
+            {usdPrice != null ? `$${usdPrice.toLocaleString()}` : `${sym}${promo.amount.toLocaleString()}`}
           </span>
         </div>
 

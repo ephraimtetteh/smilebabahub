@@ -7,6 +7,8 @@ import React, { useEffect, useRef, useState, useCallback } from "react";
 import Image from "next/image";
 import { useAppSelector } from "@/src/app/redux";
 import { useChat, ChatMessage } from "@/src/hooks/useChat";
+import axiosInstance from "@/src/lib/api/axios";
+import { toast } from "react-toastify";
 import {
   Send,
   X,
@@ -212,6 +214,38 @@ export default function ChatWindow({
     chat.markRead();
   }, [chat.messages]);
 
+  // Report / block (App Store 1.2, Play UGC policy — same as the app)
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [blockOverride, setBlockOverride] = useState<boolean | null>(null);
+  const blockedByMe = blockOverride ?? !!chat.otherUser?.blockedByMe;
+  const blocked =
+    blockOverride === null
+      ? !!chat.otherUser?.blocked
+      : blockOverride || (!!chat.otherUser?.blocked && !chat.otherUser?.blockedByMe);
+
+  const setBlock = async (block: boolean) => {
+    setMenuOpen(false);
+    if (block && !window.confirm(`Block ${otherName}? They won't be able to message you, and their listings will be hidden from you.`)) return;
+    try {
+      if (block) await axiosInstance.post(`/chat/block/${otherId}`);
+      else await axiosInstance.delete(`/chat/block/${otherId}`);
+      setBlockOverride(block);
+      toast.success(block ? `${otherName} is blocked` : `${otherName} is unblocked`);
+    } catch {
+      toast.error("Something went wrong. Please try again.");
+    }
+  };
+
+  const report = async (reason: "scam" | "offensive") => {
+    setMenuOpen(false);
+    try {
+      await axiosInstance.post("/reports", { vendorId: otherId, reason, details: "Reported from chat" });
+      toast.success("Thanks — our team will review this within 24 hours.");
+    } catch {
+      toast.error("Couldn't send that report. Email support@smilebabahub.com.");
+    }
+  };
+
   const isOnline = chat.onlineUsers.includes(otherId);
   const isTyping = chat.typingUsers.includes(otherId);
 
@@ -303,7 +337,11 @@ export default function ChatWindow({
             {otherName}
           </p>
           <p className="text-[11px] text-gray-400">
-            {isTyping ? (
+            {blockedByMe ? (
+              "Blocked"
+            ) : blocked ? (
+              "Account unavailable"
+            ) : isTyping ? (
               <span className="text-green-500 font-medium">typing…</span>
             ) : isOnline ? (
               "Online"
@@ -319,6 +357,31 @@ export default function ChatWindow({
           ) : (
             <Circle size={8} className="text-gray-300 fill-gray-200" />
           )}
+          <div className="relative">
+            <button
+              onClick={() => setMenuOpen((v) => !v)}
+              aria-label="Report or block"
+              className="ml-1 w-8 h-8 rounded-full hover:bg-gray-100 flex items-center justify-center text-gray-500 font-black"
+            >
+              ⋮
+            </button>
+            {menuOpen && (
+              <div className="absolute right-0 top-9 z-20 w-44 rounded-xl border border-gray-100 bg-white py-1 text-sm shadow-lg">
+                <button onClick={() => report("scam")} className="block w-full px-3 py-2 text-left hover:bg-gray-50">
+                  Report a scam
+                </button>
+                <button onClick={() => report("offensive")} className="block w-full px-3 py-2 text-left hover:bg-gray-50">
+                  Report abuse
+                </button>
+                <button
+                  onClick={() => setBlock(!blockedByMe)}
+                  className="block w-full px-3 py-2 text-left text-red-600 hover:bg-red-50"
+                >
+                  {blockedByMe ? "Unblock" : "Block"}
+                </button>
+              </div>
+            )}
+          </div>
           {onClose && (
             <button
               onClick={onClose}
@@ -438,6 +501,20 @@ export default function ChatWindow({
       )}
 
       {/* ── Input ── */}
+      {blocked ? (
+        <div className="px-4 py-3 bg-white border-t border-gray-100 text-center text-xs text-gray-500">
+          {blockedByMe ? (
+            <>
+              You blocked {otherName}.{" "}
+              <button onClick={() => setBlock(false)} className="font-bold text-gray-900 underline">
+                Unblock
+              </button>
+            </>
+          ) : (
+            "You can't message this account."
+          )}
+        </div>
+      ) : (
       <div className="px-4 py-3 bg-white border-t border-gray-100">
         <div
           className="flex items-center gap-2 bg-gray-50 border border-gray-200
@@ -483,6 +560,7 @@ export default function ChatWindow({
           </button>
         </div>
       </div>
+      )}
     </div>
   );
 }

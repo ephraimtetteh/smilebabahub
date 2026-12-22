@@ -1,4 +1,5 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from "axios";
+import { isDigitalPurchase, isInIosApp, IOS_PURCHASE_MESSAGE } from "@/src/lib/iosApp";
 import { safeStorage } from "@/src/utils/safeStorage";
 
 // ── Two base URLs ──────────────────────────────────────────────────────────
@@ -71,6 +72,19 @@ const axiosInstance = axios.create({
 
 // ── Request ────────────────────────────────────────────────────────────────
 axiosInstance.interceptors.request.use((config) => {
+  // Inside the mobile app: no plan/boost purchases (App Store 3.1.1, Play Payments policy)
+  if (
+    (config.method ?? "get").toLowerCase() === "post" &&
+    isDigitalPurchase(config.url) &&
+    isInIosApp()
+  ) {
+    return Promise.reject(
+      Object.assign(new Error(IOS_PURCHASE_MESSAGE), {
+        response: { status: 403, data: { message: IOS_PURCHASE_MESSAGE, code: "IOS_IAP_REQUIRED" } },
+      }),
+    );
+  }
+
   const token = readToken();
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;

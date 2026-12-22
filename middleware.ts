@@ -8,9 +8,20 @@
 
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { visitorHeaders, CLIENT_IP_HEADER, PROXY_SECRET_HEADER } from "@/src/lib/proxyHeaders";
 
 export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
+
+  // ── 0. /api/* → backend: tell it who the visitor really is ────────────
+  // (see src/lib/proxyHeaders.ts). Browser-sent copies are dropped first.
+  if (pathname.startsWith("/api/")) {
+    const headers = new Headers(req.headers);
+    headers.delete(CLIENT_IP_HEADER);
+    headers.delete(PROXY_SECRET_HEADER);
+    for (const [k, v] of Object.entries(visitorHeaders(req.headers))) headers.set(k, v);
+    return NextResponse.next({ request: { headers } });
+  }
 
   // ── 1. Bare /login → /auth/login ──────────────────────────────────────
   // Some components or third-party tools link to /login directly.
@@ -85,6 +96,7 @@ export function middleware(req: NextRequest) {
 
 export const config = {
   matcher: [
+    "/api/:path*",
     "/login",
     "/vendor",
     "/vendor/",

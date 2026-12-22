@@ -133,6 +133,22 @@ function completeLogin(dispatch: any, data: any) {
   dispatch(setIsAuthenticated(true));
 }
 
+// ── APP → WEBSITE HAND-OFF ─────────────────────────────────────────────────
+// The app opens /auth/handoff#c=CODE; the one-time code becomes a normal
+// web session, so people arrive signed in (Send Money, posting, plans).
+export const redeemHandoff = createAsyncThunk<{ next: string }, { code: string }>(
+  "auth/redeemHandoff",
+  async ({ code }, { dispatch, rejectWithValue }) => {
+    try {
+      const { data } = await axiosInstance.post<any>("/auth/handoff/redeem", { code });
+      completeLogin(dispatch, data);
+      return { next: typeof data?.next === "string" ? data.next : "/" };
+    } catch (error) {
+      return rejectWithValue(getErrorMessage(error));
+    }
+  },
+);
+
 // ── LOGIN ──────────────────────────────────────────────────────────────────
 export const login = createAsyncThunk<
   LoginResponseProp & { redirectTo?: string },

@@ -59,57 +59,58 @@ export default function PressPage() {
         </div>
       </section>
 
+      {/* Boilerplate journalists can copy — the most-asked-for thing */}
       <section className="bg-gray-50 border-y border-gray-100">
         <div className="mx-auto max-w-5xl px-6 py-16">
-          <h2 className="text-2xl font-black text-gray-900">Brand assets</h2>
-          <p className="mt-2 text-sm text-gray-600">
-            Logos, color palette, and approved imagery for editorial use.
+          <h2 className="text-2xl font-black text-gray-900">About SmileBabaHub</h2>
+          <p className="mt-4 max-w-3xl text-gray-700 leading-7">
+            SmileBabaHub is a Ghanaian-founded marketplace and media platform for Ghana and Nigeria. In one app and
+            website, people shop from local sellers and from SmileBaba Global (AliExpress), order food, book short
+            stays with SmileStays, send money abroad, and watch SmileBaba TV and radio. Payments made through
+            SmileBaba are held until delivery or check-in, so buyers and sellers can trade with confidence.
           </p>
-          <div className="mt-8 grid md:grid-cols-3 gap-6">
-            <div className="bg-white rounded-2xl p-6 border border-gray-100">
-              <div className="aspect-square bg-gray-900 rounded-xl flex items-center justify-center">
-                <span className="text-5xl font-black text-yellow-400">SB</span>
+          <div className="mt-8 grid gap-4 sm:grid-cols-3">
+            {[
+              ["Markets", "Ghana · Nigeria"],
+              ["Services", "Shop · Global · Food · Stays · Send Money · TV & radio"],
+              ["Available on", "Web · iPhone · Android"],
+            ].map(([k, v]) => (
+              <div key={k} className="rounded-2xl bg-white p-5 border border-gray-100">
+                <p className="text-xs font-black tracking-widest text-gray-400">{k.toUpperCase()}</p>
+                <p className="mt-1 font-bold text-gray-900">{v}</p>
               </div>
-              <div className="mt-4 font-black text-gray-900">Primary mark</div>
-              <p className="text-xs text-gray-500 mt-1">
-                PNG, SVG · Light + dark variants
-              </p>
-            </div>
-            <div className="bg-white rounded-2xl p-6 border border-gray-100">
-              <div className="aspect-square bg-yellow-400 rounded-xl flex items-center justify-center">
-                <span className="text-4xl font-black text-gray-900">
-                  SmileBaba
-                </span>
-              </div>
-              <div className="mt-4 font-black text-gray-900">Wordmark</div>
-              <p className="text-xs text-gray-500 mt-1">
-                PNG, SVG · Full + condensed
-              </p>
-            </div>
-            <div className="bg-white rounded-2xl p-6 border border-gray-100">
-              <div className="aspect-square rounded-xl overflow-hidden grid grid-cols-2 grid-rows-2">
-                <div className="bg-yellow-400" />
-                <div className="bg-gray-900" />
-                <div className="bg-white border border-gray-200" />
-                <div className="bg-gray-100" />
-              </div>
-              <div className="mt-4 font-black text-gray-900">Color palette</div>
-              <p className="text-xs text-gray-500 mt-1">
-                #FFC105 · #111827 · #FFFFFF · #F3F4F6
-              </p>
-            </div>
+            ))}
           </div>
-          <p className="mt-6 text-xs text-gray-500">
-            Email{" "}
-            <a
-              href="mailto:press@smilebabahub.com"
-              className="text-yellow-700 font-black"
-            >
-              press@smilebabahub.com
-            </a>{" "}
-            for the full press kit (.zip).
+
+          <h2 className="mt-12 text-2xl font-black text-gray-900">Logo</h2>
+          <p className="mt-2 text-sm text-gray-600">
+            For editorial use. Please don&apos;t stretch, recolour or add effects. Need another format? Email us.
           </p>
+          <div className="mt-6 flex flex-wrap items-center gap-4">
+            <div className="flex h-28 w-28 items-center justify-center rounded-2xl bg-gray-900 p-3">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/logo1.jpg" alt="SmileBabaHub logo" className="max-h-full max-w-full rounded-xl" />
+            </div>
+            <a
+              href="/logo1.jpg"
+              download="smilebabahub-logo.jpg"
+              className="rounded-2xl bg-gray-900 px-5 py-2.5 text-sm font-black text-white hover:bg-gray-800"
+            >
+              Download logo
+            </a>
+          </div>
         </div>
+      </section>
+
+      <section className="mx-auto max-w-5xl px-6 py-16">
+        <h2 className="text-2xl font-black text-gray-900">Latest news</h2>
+        <p className="mt-2 text-sm text-gray-600">
+          Announcements and stories from SmileBaba are in our{" "}
+          <Link href="/news" className="text-blue-600 underline">
+            newsroom
+          </Link>
+          .
+        </p>
       </section>
 
       <section className="mx-auto max-w-5xl px-6 py-16">

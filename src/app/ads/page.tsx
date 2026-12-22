@@ -16,6 +16,7 @@ import AdGrid from "./(components)/AdGrid";
 import AdsPagination from "./(components)/AdsPagination";
 import PostAdCTA from "./(components)/PostAdCTA";
 import GlobalShopRail from "@/src/components/global/GlobalShopRail";
+import GlobalShopSection from "@/src/components/global/GlobalShopSection";
 import { SORT_OPTIONS, CATEGORIES } from "./(components)/ad.constants";
 
 // Shop categories — where SmileBaba Global (AliExpress) is shown alongside
@@ -290,11 +291,13 @@ export default function AdsLandingPage() {
           <BestsellersRow ads={boostedAds.slice(0, 6)} />
         )}
 
-        {/* ── SmileBaba Global — on shop views (and shop searches) ── */}
+        {/* ── SmileBaba Global teaser on shop views; the full catalogue is
+            further down, after SmileBaba sellers' listings ── */}
         {isShopView && (
           <GlobalShopRail
             country={userCountry || undefined}
             search={urlSearch || undefined}
+            intro
             className="mb-6"
           />
         )}
@@ -355,6 +358,14 @@ export default function AdsLandingPage() {
         {meta && meta.totalPages > 1 && (
           <div className="mt-6">
             <AdsPagination meta={meta} onPage={handlePage} />
+          </div>
+        )}
+
+        {/* ── SmileBaba Global — the whole AliExpress catalogue, full width,
+            alongside (not instead of) SmileBaba sellers' listings ── */}
+        {isShopView && (
+          <div id="global">
+            <GlobalShopSection key={urlSearch} country={userCountry || undefined} initialQuery={urlSearch} />
           </div>
         )}
 

@@ -344,7 +344,15 @@ export default function MarketerDashboard() {
     monthEarningsNGN: Number(s.monthEarningsNGN ?? 0),
     thisWeekGHS: Number(s.thisWeekGHS ?? 0),
     weekChange: Number(s.weekChange ?? 0),
+    // One currency per marketer — their own country's (server converts)
+    currency: ((s as any).currency ?? (marketer as any)?.currency ?? "GHS") as "GHS" | "NGN",
+    totalEarnings: Number((s as any).totalEarnings ?? s.totalEarningsGHS ?? 0),
+    monthEarnings: Number((s as any).monthEarnings ?? s.monthEarningsGHS ?? 0),
+    thisWeek: Number((s as any).thisWeek ?? s.thisWeekGHS ?? 0),
+    pendingPayout: Number((s as any).pendingPayout ?? s.pendingPayoutGHS ?? 0),
   };
+  const cur = stats.currency;
+  const csym = cur === "NGN" ? "₦" : "₵";
   const firstName = getFirstName(marketer.name);
 
   return (
@@ -456,7 +464,7 @@ export default function MarketerDashboard() {
             { label: "Paying vendors", value: stats.totalReferrals, icon: "✅" },
             {
               label: "Pending payout",
-              value: `₵${fmt(stats.pendingPayoutGHS)}`,
+              value: `${csym}${fmt(stats.pendingPayout)}`,
               icon: "⏳",
             },
           ].map((s) => (
@@ -476,16 +484,15 @@ export default function MarketerDashboard() {
           ))}
         </div>
 
-        {/* ── Earnings overview ── */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
-          {/* GHS earnings card + sparkline */}
+        {/* ── Earnings — in the marketer's own currency only ── */}
+        <div className="mb-4">
           <div className="bg-[#1a1a1a] border border-white/8 rounded-2xl p-4">
             <div className="flex items-start justify-between mb-1">
               <div>
-                <p className="text-xs text-gray-500">Total earnings (GHS)</p>
+                <p className="text-xs text-gray-500">Total earnings ({cur})</p>
                 <p className="text-2xl font-black text-[#ffc105]">
-                  ₵
-                  {stats.totalEarningsGHS.toLocaleString("en-GH", {
+                  {csym}
+                  {stats.totalEarnings.toLocaleString(undefined, {
                     minimumFractionDigits: 2,
                     maximumFractionDigits: 2,
                   })}
@@ -502,39 +509,15 @@ export default function MarketerDashboard() {
               )}
             </div>
             <p className="text-xs text-gray-600 mb-3">
-              This month: ₵{fmt(stats.monthEarningsGHS)} · This week: ₵
-              {fmt(stats.thisWeekGHS)}
+              This month: {csym}{fmt(stats.monthEarnings)} · This week: {csym}
+              {fmt(stats.thisWeek)} · Pending payout: {csym}{fmt(stats.pendingPayout)}
             </p>
-            {data.charts && (
-              <EarningsChart data={data.charts.dailyEarnings} currency="GHS" />
-            )}
-            <p className="text-[10px] text-gray-700 mt-1 text-right">
-              last 30 days
-            </p>
-          </div>
-
-          {/* NGN earnings (shown always, greyed out if zero) */}
-          <div className="bg-[#1a1a1a] border border-white/8 rounded-2xl p-4">
-            <div className="flex items-start justify-between mb-1">
-              <div>
-                <p className="text-xs text-gray-500">Total earnings (NGN)</p>
-                <p
-                  className={`text-2xl font-black ${stats.totalEarningsNGN > 0 ? "text-green-400" : "text-gray-700"}`}
-                >
-                  ₦{Number(stats.totalEarningsNGN ?? 0).toLocaleString()}
-                </p>
-              </div>
-            </div>
-            <p className="text-xs text-gray-600 mb-3">
-              This month: ₦{fmt(stats.monthEarningsNGN)} · Pending: ₦
-              {fmt(stats.pendingPayoutNGN)}
-            </p>
-            {data.charts && stats.totalEarningsNGN > 0 ? (
-              <EarningsChart data={data.charts.dailyEarnings} currency="NGN" />
-            ) : (
-              <div className="flex items-center justify-center h-16 text-xs text-gray-700">
-                Refer Nigerian vendors to earn ₦
-              </div>
+            {data.charts && <EarningsChart data={data.charts.dailyEarnings} currency={cur} />}
+            <p className="text-[10px] text-gray-700 mt-1 text-right">last 30 days</p>
+            {(rawStats as any)?.fxUnavailable && (
+              <p className="text-[10px] text-amber-500 mt-1">
+                Some earnings in another currency couldn&apos;t be converted right now — they&apos;ll show once rates load.
+              </p>
             )}
           </div>
         </div>
@@ -569,9 +552,9 @@ export default function MarketerDashboard() {
                       <span className="text-xs font-bold text-gray-300 w-6 text-right">
                         {p.count}
                       </span>
-                      {p.earningsGHS > 0 && (
+                      {(cur === "NGN" ? p.earningsNGN : p.earningsGHS) > 0 && (
                         <span className="text-[10px] text-[#ffc105] w-20 text-right">
-                          ₵{Number(p.earningsGHS ?? 0).toFixed(2)}
+                          {csym}{Number((cur === "NGN" ? p.earningsNGN : p.earningsGHS) ?? 0).toFixed(2)}
                         </span>
                       )}
                     </div>
@@ -646,23 +629,18 @@ export default function MarketerDashboard() {
                 Subscription plans you can promote
               </h3>
               <div className="space-y-2">
-                {[
-                  {
-                    name: "BasicSmile",
-                    monthly: "GHS 99.99",
-                    commission: "GHS 15.00",
-                  },
-                  {
-                    name: "HappySmile ⭐",
-                    monthly: "GHS 249.99",
-                    commission: "GHS 37.50",
-                  },
-                  {
-                    name: "SuperSmile",
-                    monthly: "GHS 499.99",
-                    commission: "GHS 75.00",
-                  },
-                ].map((p) => (
+                {(cur === "NGN"
+                  ? [
+                      { name: "BasicSmile", monthly: "₦17,776", commission: "₦2,666" },
+                      { name: "HappySmile ⭐", monthly: "₦41,479", commission: "₦6,222" },
+                      { name: "SuperSmile", monthly: "₦77,033", commission: "₦11,555" },
+                    ]
+                  : [
+                      { name: "BasicSmile", monthly: "₵149.99", commission: "₵22.50" },
+                      { name: "HappySmile ⭐", monthly: "₵349.99", commission: "₵52.50" },
+                      { name: "SuperSmile", monthly: "₵649.99", commission: "₵97.50" },
+                    ]
+                ).map((p) => (
                   <div
                     key={p.name}
                     className="flex items-center justify-between py-2 border-b border-white/5 last:border-0"
@@ -746,7 +724,7 @@ export default function MarketerDashboard() {
             <div>
               <h3 className="font-bold text-sm mb-1">Payout details</h3>
               <p className="text-xs text-gray-500">
-                Payouts are processed weekly. Minimum: GHS 50 / NGN 5,000.
+                Payouts are processed weekly. Minimum: {cur === "NGN" ? "₦5,000" : "₵50"}.
               </p>
             </div>
 

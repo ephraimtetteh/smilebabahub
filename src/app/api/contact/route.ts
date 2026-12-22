@@ -1,6 +1,7 @@
 
 
 import { NextRequest, NextResponse } from "next/server";
+import { visitorHeaders } from "@/src/lib/proxyHeaders";
 
 const API =
   process.env.API_URL ??
@@ -12,7 +13,7 @@ export async function POST(req: NextRequest) {
 
     const res = await fetch(`${API}/support/contact`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...visitorHeaders(req.headers) },
       body: JSON.stringify(body),
     });
 

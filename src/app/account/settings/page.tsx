@@ -332,6 +332,8 @@ export default function AccountSettingsPage() {
           </div>
         </section>
 
+        <BlockedAccounts />
+
         {/* ── Security + danger ── */}
         <section className={`${card} p-0 overflow-hidden`}>
           <Link href="/account/security" className="flex items-center gap-3 px-6 py-4 transition hover:bg-gray-50">
@@ -353,5 +355,50 @@ export default function AccountSettingsPage() {
         </section>
       </div>
     </PageShell>
+  );
+}
+
+// People you've blocked from chat (blocking itself is in a chat's ⋮ menu)
+function BlockedAccounts() {
+  const [users, setUsers] = useState<{ _id: string; username: string }[] | null>(null);
+  useEffect(() => {
+    axiosInstance
+      .get("/chat/blocked")
+      .then(({ data }) => setUsers(data?.users ?? []))
+      .catch(() => setUsers([]));
+  }, []);
+  const unblock = async (id: string) => {
+    try {
+      await axiosInstance.delete(`/chat/block/${id}`);
+      setUsers((l) => (l ?? []).filter((u) => u._id !== id));
+    } catch {
+      toast.error("Couldn't unblock. Please try again.");
+    }
+  };
+  return (
+    <section className={card}>
+      <h2 className="text-base font-bold text-gray-900">Blocked accounts</h2>
+      <p className="mt-1 text-xs text-gray-500">
+        Blocked people can&apos;t message you and their listings are hidden from you. To block someone, open your chat
+        with them and use the ⋮ menu.
+      </p>
+      {users === null ? null : users.length === 0 ? (
+        <p className="mt-4 text-sm text-gray-400">No one blocked.</p>
+      ) : (
+        <ul className="mt-4 divide-y divide-gray-100">
+          {users.map((u) => (
+            <li key={u._id} className="flex items-center justify-between py-2.5">
+              <span className="text-sm font-medium text-gray-900">{u.username}</span>
+              <button
+                onClick={() => unblock(u._id)}
+                className="rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-bold hover:bg-gray-50"
+              >
+                Unblock
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }

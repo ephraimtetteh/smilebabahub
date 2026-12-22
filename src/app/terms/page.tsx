@@ -85,7 +85,15 @@ export default function TermsPage() {
             Send spam, phishing messages, or unsolicited commercial
             communications
           </li>
+          <li>Harass, threaten, abuse or discriminate against other users</li>
         </ul>
+        <p>
+          We have <strong>zero tolerance</strong> for objectionable content and
+          abusive users. You can report any listing or person (Report on a
+          listing, or the ⋮ menu in a chat) and block anyone from the same
+          menu. We review reports within 24 hours, remove content that breaks
+          these terms and remove the accounts that posted it.
+        </p>
 
         <h2>4. Listings and transactions</h2>
         <p>

@@ -6,10 +6,7 @@
 
 import { useEffect, useRef, useState, useCallback } from "react";
 import { io, Socket } from "socket.io-client";
-import axiosInstance, {
-  getAccessToken,
-  refreshSession,
-} from "@/src/lib/api/axios";
+import axiosInstance from "@/src/lib/api/axios";
 
 export type ChatMessage = {
   _id: string;
@@ -40,6 +37,14 @@ export function useChat(myUserId: string | undefined) {
 
   const [connected, setConnected] = useState(false);
   const [room, setRoom] = useState<string | null>(null);
+  // Who the open chat is with, as the server describes them (incl. block state)
+  const [otherUser, setOtherUser] = useState<{
+    _id: string;
+    username?: string;
+    unavailable?: boolean;
+    blocked?: boolean;
+    blockedByMe?: boolean;
+  } | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [onlineUsers, setOnlineUsers] = useState<string[]>([]);
@@ -53,10 +58,6 @@ export function useChat(myUserId: string | undefined) {
 
     const socket = io(SOCKET_URL, {
       withCredentials: true,
-      // The server rejects sockets without a token ("UNAUTHORISED"). The
-      // cookie never reaches the backend domain (auth goes through /api),
-      // so withCredentials alone left chat permanently offline.
-      auth: (cb: (d: object) => void) => cb({ token: getAccessToken() ?? "" }),
       transports: ["polling", "websocket"],
       upgrade: true,
       reconnection: true,
@@ -75,20 +76,6 @@ export function useChat(myUserId: string | undefined) {
     socket.on("disconnect", () => setConnected(false));
 
     socket.on("online_users", (users: string[]) => setOnlineUsers(users));
-    socket.on("user_online", ({ userId }: { userId: string }) =>
-      setOnlineUsers((p) => (p.includes(userId) ? p : [...p, userId])),
-    );
-    socket.on("user_offline", ({ userId }: { userId: string }) =>
-      setOnlineUsers((p) => p.filter((u) => u !== userId)),
-    );
-    let refreshed = false;
-    socket.on("connect_error", async (err) => {
-      setConnected(false);
-      if (err?.message === "UNAUTHORISED" && !refreshed) {
-        refreshed = true;
-        if (await refreshSession()) socket.connect();
-      }
-    });
 
     socket.on("receive_message", (msg: ChatMessage) => {
       setMessages((prev) => {
@@ -166,6 +153,7 @@ export function useChat(myUserId: string | undefined) {
       try {
         const res = await axiosInstance.get(`/chat/room/${otherId}`);
         const { room: r, messages: msgs } = res.data;
+        setOtherUser(res.data.otherUser ?? null);
         setRoom(r);
         setMessages(msgs);
         setHasMore(msgs.length >= 50);
@@ -293,6 +281,7 @@ export function useChat(myUserId: string | undefined) {
   return {
     connected,
     room,
+    otherUser,
     messages,
     conversations,
     onlineUsers,

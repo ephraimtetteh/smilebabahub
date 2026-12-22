@@ -137,7 +137,7 @@ function SubmitForm() {
   // Load tiers from backend
   useEffect(() => {
     axiosInstance
-      .get(`/promote/pricing?currency=${currency}`)
+      .get(`/promote/pricing?country=${encodeURIComponent(country ?? "")}`)
       .then(({ data }) => setTiers(data.tiers ?? []))
       .catch(() => toast.error("Failed to load pricing"));
   }, [currency]);
@@ -386,8 +386,7 @@ function SubmitForm() {
                           )}
                         </div>
                         <p className="text-2xl font-black text-gray-900">
-                          {sym}
-                          {tier.price.toLocaleString()}
+                          ${tier.price.toLocaleString()}
                           <span className="text-[10px] font-medium text-gray-400 ml-1">
                             / {tier.days} days
                           </span>
@@ -668,7 +667,7 @@ function SubmitForm() {
                       YOUR PLAN
                     </p>
                     <p className="text-base font-black text-gray-900">
-                      {selectedTierObj.label} — {sym}
+                      {selectedTierObj.label} — $
                       {selectedTierObj.price.toLocaleString()}
                     </p>
                   </div>

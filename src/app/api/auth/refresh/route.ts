@@ -8,6 +8,7 @@
 // cookie and forwards it, guaranteeing the backend receives it.
 
 import { NextRequest, NextResponse } from "next/server";
+import { visitorHeaders } from "@/src/lib/proxyHeaders";
 
 const BACKEND =
   process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:3001/smilebaba";
@@ -29,6 +30,7 @@ export async function POST(req: NextRequest) {
         "Content-Type": "application/json",
         // Explicitly forward the cookie — this is what rewrites miss
         Cookie: `refreshToken=${refreshToken}`,
+        ...visitorHeaders(req.headers),
       },
       cache: "no-store",
     });

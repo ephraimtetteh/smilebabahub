@@ -66,7 +66,7 @@ export default function PromoteLanding() {
 
     try {
       const [pricingRes, statsRes] = await Promise.all([
-        axiosInstance.get(`/promote/pricing?currency=${currency}`),
+        axiosInstance.get(`/promote/pricing?country=${encodeURIComponent(country ?? "")}`),
         axiosInstance.get("/promote/stats").catch((e) => {
           console.warn("[promote] stats failed (non-fatal):", e.message);
           return null;
@@ -266,11 +266,16 @@ export default function PromoteLanding() {
                   {tier.label}
                 </h3>
                 <p className="text-3xl font-black text-gray-900 mb-1">
-                  {tier.currencySymbol ?? sym}
-                  {tier.price.toLocaleString()}
+                  ${tier.price.toLocaleString()}
                 </p>
                 <p className="text-[10px] text-gray-400 mb-4">
                   {tier.days} days · One-time payment
+                  {(tier as any).localEstimate && (
+                    <>
+                      <br />≈ {(tier as any).localEstimate.currency === "NGN" ? "₦" : "₵"}
+                      {(tier as any).localEstimate.amount.toLocaleString()} today · pay with mobile money or card
+                    </>
+                  )}
                 </p>
 
                 <ul className="space-y-2 text-xs text-gray-600 mb-5">
@@ -322,13 +327,13 @@ export default function PromoteLanding() {
                 n: 2,
                 emoji: "👀",
                 title: "Quick review",
-                desc: "Our team checks quality and sends a payment link in 24-48hr.",
+                desc: "Our team checks it within 24–48 hours. You pay nothing until it's approved — we email and notify you with a Pay button.",
               },
               {
                 n: 3,
                 emoji: "🚀",
                 title: "Go live",
-                desc: "Pay, and within 48hr you're on TV, Radio, and Social.",
+                desc: "Pay in dollars by card, or in cedis/naira with mobile money. Within 48 hours you're on TV, radio and social.",
               },
             ].map((s) => (
               <div key={s.n} className="text-center">

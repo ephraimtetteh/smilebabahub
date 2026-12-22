@@ -12,6 +12,8 @@ export interface PromoTierDef {
   price: number;
   currency: string;
   currencySymbol: string;
+  /** Rough local-currency guide at today's rate (prices are in USD) */
+  localEstimate?: { currency: string; amount: number };
   channels: string[];
   perks: string[];
   badge?: string;
@@ -59,6 +61,8 @@ export interface Promotion {
   // ── Pricing snapshot ───────────────────────────────
   amount: number;
   currency: string;
+  /** List price in USD; amount/currency become the charged values once paid */
+  priceUsd?: number;
   country: string;
   days: number;
   channels: string[];

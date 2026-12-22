@@ -109,7 +109,7 @@ export default function StatusPage() {
     if (!promo) return;
     setPaying(true);
     try {
-      const { data } = await axiosInstance.post(`/promote/${promo._id}/pay`);
+      const { data } = await axiosInstance.post(`/promote/${promo._id}/pay`, { payIn: "local" });
       // Backend returns { status, checkoutUrl, txRef }
       if (!data.checkoutUrl) throw new Error("No checkout URL returned");
       window.location.href = data.checkoutUrl;
@@ -129,7 +129,9 @@ export default function StatusPage() {
   if (!promo) return null;
 
   const meta = STATUS_META[promo.status] ?? STATUS_META.submitted;
-  const sym = promo.currency === "NGN" ? "₦" : "₵";
+  // Prices are in US dollars; once paid, amount/currency is what was charged
+  const sym = promo.currency === "NGN" ? "₦" : promo.currency === "GHS" ? "₵" : "$";
+  const usdPrice = promo.priceUsd ?? (promo.currency === "USD" ? promo.amount : null);
   const canPay = promo.status === "payment_pending";
   const cover = promo.coverImage || promo.thumbnailUrl;
 
@@ -227,8 +229,7 @@ export default function StatusPage() {
                 </p>
               </div>
               <p className="text-2xl font-black text-gray-900">
-                {sym}
-                {promo.amount.toLocaleString()}
+                {usdPrice != null ? `$${usdPrice.toLocaleString()}` : `${sym}${promo.amount.toLocaleString()}`}
               </p>
             </div>
 
@@ -322,7 +323,11 @@ export default function StatusPage() {
             <Detail label="Duration" value={`${promo.days} days`} />
             <Detail
               label="Amount"
-              value={`${sym}${promo.amount.toLocaleString()}`}
+              value={
+                usdPrice != null && promo.currency !== "USD"
+                  ? `$${usdPrice.toLocaleString()} (paid ${sym}${promo.amount.toLocaleString()})`
+                  : `$${(usdPrice ?? promo.amount).toLocaleString()}`
+              }
             />
             <Detail label="Country" value={promo.country} />
             {promo.targetRegion && (
