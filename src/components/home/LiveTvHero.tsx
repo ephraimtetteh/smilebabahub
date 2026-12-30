@@ -18,6 +18,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   Play,
+  Pause,
   Volume2,
   VolumeX,
   Maximize2,
@@ -74,6 +75,8 @@ export default function LiveTvHero() {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [muted, setMuted] = useState(true);
   const [ready, setReady] = useState(false);
+  // "Watching" = playing with sound. It starts muted (browsers only autoplay muted).
+  const [watching, setWatching] = useState(false);
   const [promos, setPromos] = useState<any[]>([]);
   const [pitch, setPitch] = useState(0);
 
@@ -132,6 +135,27 @@ export default function LiveTvHero() {
     return () => clearInterval(t);
   }, []);
 
+  // Watch Live plays/pauses right here — no new page.
+  const toggleWatch = () => {
+    const v = videoRef.current;
+    if (!v) return;
+    if (watching) {
+      v.pause();
+      setWatching(false);
+      return;
+    }
+    v.muted = false;
+    setMuted(false);
+    v.play()
+      .then(() => setWatching(true))
+      .catch(() => {
+        // Some browsers refuse sound without a tap on the video itself
+        v.muted = true;
+        setMuted(true);
+        v.play().catch(() => {});
+      });
+  };
+
   const toggleMute = () => {
     const v = videoRef.current;
     if (!v) return;
@@ -146,14 +170,17 @@ export default function LiveTvHero() {
     <div className="overflow-hidden rounded-2xl bg-neutral-950">
       <div className="lg:flex">
         {/* ═══ Video ═══ */}
-        <div className="relative flex-1 lg:min-h-[340px]">
+        {/* Fixed, modest height — it was filling most of the screen */}
+        <div className="relative h-[190px] flex-1 sm:h-[260px] lg:h-[360px]">
           <video
             ref={videoRef}
             autoPlay
             muted
             playsInline
             loop
-            className="aspect-video h-full w-full object-cover lg:aspect-auto"
+            onClick={toggleWatch}
+            onPause={() => setWatching(false)}
+            className="h-full w-full cursor-pointer object-cover"
           />
 
           {/* Bottom-weighted, because that is where the copy sits now */}
@@ -191,21 +218,32 @@ export default function LiveTvHero() {
           </div>
 
           {/* Bottom left */}
-          <div className="absolute bottom-0 left-0 p-5 sm:p-7">
-            <h1 className="text-2xl font-bold leading-tight tracking-tight text-white sm:text-4xl">
+          <div className="absolute bottom-0 left-0 p-4 sm:p-5">
+            <h1 className="text-xl font-bold leading-tight tracking-tight text-white sm:text-3xl lg:text-4xl">
               SmileBaba <span className="text-amber-400">TV</span>
             </h1>
             <p className="mt-1 text-sm font-medium text-white/80 sm:text-base">
               Live TV, anytime, anywhere
             </p>
 
-            <Link
-              href="/tv"
-              className="mt-4 inline-flex items-center gap-2 rounded-full bg-amber-400 px-5 py-2.5 text-[13px] font-bold text-gray-900 transition hover:bg-amber-300"
+            <button
+              type="button"
+              onClick={toggleWatch}
+              aria-pressed={watching}
+              className="mt-3 inline-flex items-center gap-2 rounded-full bg-amber-400 px-4 py-2 text-[12px] font-bold text-gray-900 transition hover:bg-amber-300"
             >
-              <Play size={14} className="fill-gray-900" />
-              Watch Live
-            </Link>
+              {watching ? (
+                <>
+                  <Pause size={14} className="fill-gray-900" />
+                  Pause
+                </>
+              ) : (
+                <>
+                  <Play size={14} className="fill-gray-900" />
+                  Watch Live
+                </>
+              )}
+            </button>
           </div>
 
           {!ready && (
@@ -217,7 +255,7 @@ export default function LiveTvHero() {
 
         {/* ═══ Promotions ═══ */}
         {promos.length > 0 && (
-          <aside className="border-t border-white/10 lg:w-[260px] lg:shrink-0 lg:border-l lg:border-t-0">
+          <aside className="border-t border-white/10 lg:h-[360px] lg:w-[260px] lg:shrink-0 lg:border-l lg:border-t-0">
             <div className="flex items-center justify-between px-4 pt-4">
               <p className="text-[10px] font-bold tracking-widest text-white/40">
                 PROMOTED
@@ -231,7 +269,7 @@ export default function LiveTvHero() {
               </Link>
             </div>
 
-            <div className="flex gap-2.5 overflow-x-auto p-3 lg:max-h-[368px] lg:flex-col lg:overflow-y-auto">
+            <div className="flex gap-2.5 overflow-x-auto p-3 lg:max-h-[316px] lg:flex-col lg:overflow-y-auto">
               {promos.slice(0, 5).map((p) => (
                 <PromoTile key={p._id} promo={p} />
               ))}
@@ -243,7 +281,7 @@ export default function LiveTvHero() {
       {/* ═══ Rotating pitch ═══ */}
       <Link
         href={Pitch.href}
-        className="flex items-center gap-3 border-t border-white/10 px-5 py-3.5 transition hover:bg-white/5"
+        className="flex items-center gap-3 border-t border-white/10 px-4 py-2.5 transition hover:bg-white/5"
       >
         <PitchIcon
           size={17}

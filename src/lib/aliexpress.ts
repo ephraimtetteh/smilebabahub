@@ -33,20 +33,33 @@ export interface GlobalProduct {
 
 export type GlobalSort = "popular" | "price_asc" | "price_desc";
 
-export const GLOBAL_DEPARTMENTS: { id: string; label: string; q: string }[] = [
-  { id: "all", label: "Top picks", q: "" },
-  { id: "phone", label: "Phone accessories", q: "phone accessories" },
-  { id: "electronics", label: "Electronics", q: "electronics gadgets" },
-  { id: "women", label: "Women", q: "women fashion" },
-  { id: "men", label: "Men", q: "men fashion" },
-  { id: "beauty", label: "Beauty", q: "beauty makeup" },
-  { id: "hair", label: "Hair & wigs", q: "human hair wig" },
-  { id: "home", label: "Home & kitchen", q: "home kitchen" },
-  { id: "watches", label: "Watches", q: "watch" },
-  { id: "bags", label: "Bags & shoes", q: "bags shoes" },
-  { id: "kids", label: "Kids & baby", q: "baby kids" },
-  { id: "sports", label: "Sports", q: "sports fitness" },
+// Shopping sections. The backend owns the list (GET /aliexpress/segments)
+// so the app and website always match; this copy is only the fallback.
+export type GlobalSegment = { id: string; label: string; emoji?: string };
+export const GLOBAL_SEGMENTS_FALLBACK: GlobalSegment[] = [
+  { id: "all", label: "All", emoji: "✨" },
+  { id: "phones", label: "Phones & gadgets", emoji: "📱" },
+  { id: "women", label: "Women", emoji: "👗" },
+  { id: "men", label: "Men", emoji: "👔" },
+  { id: "beauty", label: "Beauty", emoji: "💄" },
+  { id: "hair", label: "Hair & wigs", emoji: "💇🏾‍♀️" },
+  { id: "shoes", label: "Shoes & bags", emoji: "👟" },
+  { id: "home", label: "Home & kitchen", emoji: "🏠" },
+  { id: "watches", label: "Watches & jewelry", emoji: "⌚" },
+  { id: "kids", label: "Kids & baby", emoji: "🧸" },
+  { id: "computers", label: "Computers", emoji: "💻" },
+  { id: "sports", label: "Sports", emoji: "⚽" },
+  { id: "car", label: "Car", emoji: "🚗" },
 ];
+
+export async function fetchGlobalSegments(): Promise<GlobalSegment[]> {
+  try {
+    const { data } = await axiosInstance.get("/aliexpress/segments");
+    return Array.isArray(data?.segments) && data.segments.length ? data.segments : GLOBAL_SEGMENTS_FALLBACK;
+  } catch {
+    return GLOBAL_SEGMENTS_FALLBACK;
+  }
+}
 
 const API_BASE = (process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:3001/smilebaba").replace(/\/+$/, "");
 
@@ -81,10 +94,12 @@ export async function fetchGlobalProducts(opts: {
   page?: number;
   sort?: GlobalSort;
   country?: string;
+  segment?: string;
 }) {
   const { data } = await axiosInstance.get("/aliexpress/products", {
     params: {
       q: opts.q?.trim() || undefined,
+      segment: opts.segment && opts.segment !== "all" ? opts.segment : undefined,
       page: opts.page ?? 1,
       sort: opts.sort ?? "popular",
       country: opts.country || undefined,

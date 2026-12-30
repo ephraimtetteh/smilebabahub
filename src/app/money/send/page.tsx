@@ -320,6 +320,7 @@ export default function SendMoneyPage() {
   const [opening, setOpening] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState<any>(null);
+  const [receiptId, setReceiptId] = useState<string | null>(null);
 
   // Sender details
   const [detailsOpen, setDetailsOpen] = useState(false);
@@ -396,7 +397,7 @@ export default function SendMoneyPage() {
         // Record against SmileBaba history. Fire-and-forget — never block
         // the success screen on our own API.
         axiosInstance
-          .post("/transfers/record", {
+          .post<{ transfer?: { _id: string } }>("/transfers/record", {
             payoutRef: r?.payout_ref,
             sendAmount: r?.send_amount,
             receiveAmount: r?.receive_amount,
@@ -406,7 +407,9 @@ export default function SendMoneyPage() {
             fee: r?.fee,
             recipientName: r?.recipient_name,
             recipientPhone: r?.recipient_phone,
+            raw: r,
           })
+          .then(({ data }) => setReceiptId(data?.transfer?._id ?? null))
           .catch(() => {});
       },
 
@@ -532,8 +535,11 @@ export default function SendMoneyPage() {
             >
               Send another
             </button>
-            <Link href="/money" style={{ ...btnGhost, flex: 1 }}>
-              My transfers
+            <Link
+              href={receiptId ? `/money/${receiptId}` : "/money"}
+              style={{ ...btnGhost, flex: 1 }}
+            >
+              {receiptId ? "View receipt" : "My transfers"}
             </Link>
           </div>
         </div>

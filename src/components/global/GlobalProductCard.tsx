@@ -13,7 +13,7 @@ export default function GlobalProductCard({ item }: { item: GlobalProduct }) {
   return (
     <Link
       href={`/ecommerce/global/${item.id}`}
-      className="group overflow-hidden rounded-2xl border border-gray-100 bg-white transition hover:shadow-md"
+      className="group block h-full overflow-hidden rounded-2xl border border-gray-100 bg-white transition hover:shadow-md"
     >
       <div className="relative aspect-square overflow-hidden bg-gray-50">
         {!broken ? (

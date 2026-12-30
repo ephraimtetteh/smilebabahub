@@ -10,16 +10,13 @@
 
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
+import axiosInstance from "@/src/lib/api/axios";
 
 const NAVY = "#0B2A63";
 const YELLOW = "#FFC105";
-
-const API_BASE =
-  process.env.NEXT_PUBLIC_API_URL ??
-  "https://smilebababackend-vvok.onrender.com/smilebaba";
 
 interface Transfer {
   _id: string;
@@ -50,34 +47,20 @@ export default function TransferReceiptPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  // Same client as the rest of the site: right API address, the real
+  // token (it used to read keys the site never sets → "Sign in" for
+  // everyone), and refresh-on-expiry.
   const load = useCallback(async () => {
     if (!id) return;
     try {
-      // Swap this for your axiosInstance if it already attaches the token
-      const token =
-        typeof window !== "undefined"
-          ? (localStorage.getItem("token") ??
-            localStorage.getItem("smilebaba_token"))
-          : null;
-
-      const res = await fetch(`${API_BASE}/transfers/${id}`, {
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-      });
-
-      if (res.status === 401) {
-        setError("Sign in to view this transfer.");
-        return;
-      }
-      if (res.status === 404) {
-        setError("We couldn't find that transfer.");
-        return;
-      }
-      if (!res.ok) throw new Error("Request failed");
-
-      const data = await res.json();
+      const { data } = await axiosInstance.get(`/transfers/${id}`);
       setTransfer(data.transfer ?? data);
-    } catch {
-      setError("Something went wrong loading this transfer.");
+      setError("");
+    } catch (e: any) {
+      const status = e?.response?.status;
+      if (status === 401) setError("Sign in to view this transfer.");
+      else if (status === 403 || status === 404) setError("We couldn't find that transfer on your account.");
+      else setError("Something went wrong loading this transfer.");
     } finally {
       setLoading(false);
     }
@@ -86,6 +69,35 @@ export default function TransferReceiptPage() {
   useEffect(() => {
     load();
   }, [load]);
+
+  // Pending → check again every 5s for up to a minute
+  const polls = useRef(0);
+  useEffect(() => {
+    if (transfer?.status !== "pending" || polls.current >= 12) return;
+    const t = setTimeout(() => {
+      polls.current += 1;
+      load();
+    }, 5000);
+    return () => clearTimeout(t);
+  }, [transfer, load]);
+
+  const [copied, setCopied] = useState(false);
+  const share = async () => {
+    if (!transfer) return;
+    const text = `SmileBaba transfer ${transfer.reference}: ${transfer.display?.receiveAmount ?? ""} to ${
+      transfer.recipient?.name ?? "recipient"
+    } — ${STATUS[transfer.status]?.title ?? transfer.status}`;
+    try {
+      if (navigator.share) await navigator.share({ title: "Transfer receipt", text });
+      else {
+        await navigator.clipboard.writeText(text);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 1800);
+      }
+    } catch {
+      /* cancelled */
+    }
+  };
 
   // ─── Loading ──────────────────────────────────────────────────────
   if (loading) {
@@ -111,7 +123,7 @@ export default function TransferReceiptPage() {
           </p>
           <div style={{ display: "flex", gap: 10, marginTop: 24 }}>
             <Link
-              href="/money/send"
+              href={error.startsWith("Sign in") ? `/auth/login?returnUrl=/money/${id}` : "/money/send"}
               style={{
                 ...btnPrimary,
                 flex: 1,
@@ -120,7 +132,7 @@ export default function TransferReceiptPage() {
                 textDecoration: "none",
               }}
             >
-              Send money
+              {error.startsWith("Sign in") ? "Sign in" : "Send money"}
             </Link>
             <Link href="/contact" style={{ ...btnGhost, flex: 1 }}>
               Contact support
@@ -218,11 +230,18 @@ export default function TransferReceiptPage() {
             onClick={() => {
               navigator.clipboard
                 ?.writeText(transfer.reference)
+                .then(() => {
+                  setCopied(true);
+                  setTimeout(() => setCopied(false), 1800);
+                })
                 .catch(() => {});
             }}
             style={{ ...btnGhost, flex: 1, minWidth: 150 }}
           >
-            Copy reference
+            {copied ? "Copied ✓" : "Copy reference"}
+          </button>
+          <button onClick={share} style={{ ...btnGhost, flex: 1, minWidth: 150 }}>
+            Share
           </button>
         </div>
       </div>
@@ -318,9 +337,11 @@ function Shell({ children }: { children: React.ReactNode }) {
       }}
     >
       <div style={{ maxWidth: 560, margin: "0 auto" }}>
-        <Link href="/money/send" style={backLink}>
-          ← Send Money
+        <Link href="/money" style={backLink} className="no-print">
+          ← My transfers
         </Link>
+        {/* Print only the receipt, not site chrome */}
+        <style>{`@media print { header, footer, nav, .no-print { display: none !important; } main { padding: 0 !important; } }`}</style>
         {children}
       </div>
     </main>

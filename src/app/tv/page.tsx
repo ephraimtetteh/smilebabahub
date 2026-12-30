@@ -247,7 +247,7 @@ export default function TvPage() {
                 ref={videoRef}
                 autoPlay
                 playsInline
-                className="aspect-video w-full object-cover"
+                className="aspect-video max-h-[58vh] w-full bg-black object-contain"
               />
 
               <div

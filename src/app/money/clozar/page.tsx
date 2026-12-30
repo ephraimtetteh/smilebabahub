@@ -23,6 +23,7 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import Script from "next/script";
 import { useSearchParams } from "next/navigation";
+import axiosInstance from "@/src/lib/api/axios";
 
 // ─── Brand ───────────────────────────────────────────────────────────
 const NAVY = "#0B2A63";
@@ -124,10 +125,11 @@ export default function ClozarSendPage() {
 
         // Record against SmileBaba history. Fire-and-forget — never block
         // the user's success path on our own API.
-        fetch("/api/money/record", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
+        // (This used to post to /api/money/record, a route that never
+        // existed — so website-side transfers were never saved.) Signed in
+        // via the app hand-off; the backend ignores duplicates by reference.
+        axiosInstance
+          .post("/transfers/record", {
             payoutRef: r?.payout_ref,
             sendAmount: r?.send_amount,
             receiveAmount: r?.receive_amount,
@@ -138,8 +140,8 @@ export default function ClozarSendPage() {
             recipientName: r?.recipient_name,
             recipientPhone: r?.recipient_phone,
             raw: r,
-          }),
-        }).catch(() => {});
+          })
+          .catch(() => {});
 
         returnToApp({
           status: "success",
